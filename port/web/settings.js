@@ -13,6 +13,7 @@ export const PROFILES = [
 
 export const OPTIONS = [
   { id: "hidpi", label: "Sharp rendering", detail: "Draw at the display's resolution instead of 640×480" },
+  { id: "longView", label: "See further ahead", detail: "Draw the track 1.5× as far. Pickups and hazards appear as usual.", default: false },
   { id: "fullscreen", label: "Fullscreen", detail: "The game's Fullscreen option fills the screen" },
   { id: "trapMouse", label: "Trap the mouse", detail: "Keep the pointer in the game; Esc lets it go" },
 ];
@@ -21,7 +22,7 @@ export class Settings {
   constructor(onChange, releasePointer, profileOverride) {
     this.onChange = onChange;
     this.releasePointer = releasePointer;
-    this.values = { profile: "ultimate", ...Object.fromEntries(OPTIONS.map((option) => [option.id, true])) };
+    this.values = { profile: "ultimate", ...Object.fromEntries(OPTIONS.map((option) => [option.id, option.default ?? true])) };
     try {
       Object.assign(this.values, JSON.parse(localStorage.getItem(KEY)) ?? {});
     } catch {}

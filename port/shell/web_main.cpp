@@ -8,6 +8,7 @@
 #include "game_session.h"
 #include "input_state.h"
 #include "lockstep_tape.h"
+#include "long_view.h"
 #include "main_loop_state.h"
 #include "profile.h"
 #include "runtime_config.h"
@@ -26,6 +27,11 @@ bool g_frozen = false;
 WEB_EXPORT("snail_set_profile") void snail_set_profile(int ultimate)
 {
     g_port_ultimate = ultimate != 0;
+}
+
+WEB_EXPORT("snail_set_long_view") void snail_set_long_view(int enabled)
+{
+    g_port_long_view = enabled != 0;
 }
 
 WEB_EXPORT("snail_start") int snail_start(int warmup)

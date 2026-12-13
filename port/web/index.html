@@ -48,6 +48,7 @@
   }
   #gear:hover, #gear:focus-visible { opacity: 1; }
   #options {
+    box-sizing: border-box; max-height: calc(100vh - 56px); overflow-y: auto;
     position: fixed; top: 48px; right: 8px; z-index: 2; width: 300px; max-width: calc(100vw - 32px); padding: 14px 16px;
     border: 1px solid #ffffff22; border-radius: 10px; background: #160a22ee; color: #eee; font: 13px/1.35 system-ui, sans-serif;
     box-shadow: 0 8px 30px #000a;

@@ -40,6 +40,7 @@ SHIMS = (
     "shell/extras.cpp",
     "shell/extras_backdrop.cpp",
     "shell/fixes.cpp",
+    "shell/long_view.cpp",
     "shell/extras_paths.cpp",
     "shell/extras_pro.cpp",
 )
