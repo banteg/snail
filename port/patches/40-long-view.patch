@@ -1,0 +1,46 @@
+Preview fixed track meshes in the player camera and identify active track
+bodies for fog in both object passes. Leave the simulation lists alone.
+
+--- a/decomp/game/Game/render_game_frame.cpp
++++ b/decomp/game/Game/render_game_frame.cpp
+@@ -18,1 +18,7 @@
+ extern RenderableBod* g_post_sprite_bods[]; // data_4dfb10
++
++// shell/long_view.h
++extern bool long_view_active();
++extern void begin_long_view();
++extern void long_view_body(const void* body);
++extern void end_long_view();
+@@ -107,2 +113,7 @@
++                bool extend = camera_index == 1 && (viewports[camera_index].flags & 2) == 0
++                    && long_view_active();
++                if (extend)
++                    begin_long_view();
++
+                 if ((viewports[camera_index].flags & 2) == 0) {
+                     post_sprite_count = 0;
+@@ -122,4 +133,6 @@
+                                     g_post_sprite_bods[post_sprite_count++] = bod;
+                                 }
++                                if (extend)
++                                    long_view_body(bod);
+                                 ++rendered_bod_count;
+                                 if ((bod->list_flags & BOD_FLAG_SYNC_ANIMATION) != 0) {
+@@ -157,2 +170,4 @@
++                if (extend)
++                    long_view_body(0);
+                 cRSprite* sprite = g_sprite_active_heads[camera_index];
+                 SpriteDepthNode* next_depth_node = g_sprite_depth_nodes;
+@@ -261,4 +276,6 @@
+                     do {
+                         --post_cursor;
++                        if (extend)
++                            long_view_body(*post_cursor);
+                         unsigned int bod_flags = (*post_cursor)->list_flags;
+                         if ((bod_flags & BOD_FLAG_USE_TRANSFORM) != 0) {
+@@ -283,3 +300,5 @@
+                     } while (replay_count != 0);
+                 }
++                if (extend)
++                    end_long_view();
+             }

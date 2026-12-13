@@ -10,6 +10,7 @@
 //   --profile P             gameplay profile: ultimate (default; mobile courses and rules, original bugs
 //                           fixed, needs SnailMailExtras.dat) or original (the PC release as shipped).
 //                           --tape defaults to original, the profile its recordings come from
+//   --long-view             draw fixed track geometry 1.5 times as far
 //   --no-hidpi              render at 640x480 instead of the window's pixel resolution
 //   --no-fullscreen         ignore the game's Fullscreen option
 //   --no-trap-mouse         leave the pointer free (by default a click traps it; Escape or leaving the window frees it)
@@ -138,6 +139,7 @@ extern "C" void w2c_snail_set_fullscreen(w2c_snail* host, uint32_t enabled)
 int main(int argc, char** argv)
 {
     bool muted = false;
+    bool long_view = false;
     HostOptions options;
     const char* profile = nullptr;
     int warmup = -1;
@@ -159,6 +161,8 @@ int main(int argc, char** argv)
         else if (strcmp(argv[i], "--profile") == 0 && i + 1 < argc
                  && (strcmp(argv[i + 1], "original") == 0 || strcmp(argv[i + 1], "ultimate") == 0))
             profile = argv[++i];
+        else if (strcmp(argv[i], "--long-view") == 0)
+            long_view = true;
         else if (strcmp(argv[i], "--no-hidpi") == 0)
             options.hidpi = false;
         else if (strcmp(argv[i], "--no-fullscreen") == 0)
@@ -169,7 +173,7 @@ int main(int argc, char** argv)
             root = argv[i];
         else {
             SDL_Log("usage: snail-native [--mute] [--warmup N] [--frames N | --tape T] [--screenshot FILE] "
-                    "[--profile original|ultimate] [--no-hidpi] [--no-fullscreen] [--no-trap-mouse] [data directory]");
+                    "[--profile original|ultimate] [--long-view] [--no-hidpi] [--no-fullscreen] [--no-trap-mouse] [data directory]");
             return 2;
         }
     }
@@ -207,6 +211,7 @@ int main(int argc, char** argv)
     w2c_game_0x5Finitialize(&game);
     bool ultimate = profile ? strcmp(profile, "ultimate") == 0 : !tape_ticks;
     w2c_game_snail_set_profile(&game, ultimate ? 1 : 0);
+    w2c_game_snail_set_long_view(&game, long_view);
     if (tape_ticks) {
         if (!w2c_game_snail_tape_open(&game)) {
             SDL_Log("snail: cannot replay session.tape in %s", root);

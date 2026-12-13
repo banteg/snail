@@ -13,6 +13,7 @@ from snail.symbols import REPO_ROOT
 
 # Fields and constants the JavaScript harnesses reach in the port's memory, in the layout the port compiles.
 PORT_LAYOUT = (
+    ("game_size", "sizeof(cRGame)"),
     ("subgame", "offsetof(cRGame, subgame)"),
     ("backdrop", "offsetof(cRGame, backdrop)"),
     ("level_definition", "offsetof(cRSubGame, level_definition)"),

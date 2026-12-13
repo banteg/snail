@@ -536,8 +536,8 @@ Windows builds retain the original layout.
 ### Comfort settings
 
 Independent of the profile, the gear's Comfort options change only how the
-game is shown and controlled. All start enabled in a new browser; saved
-choices take precedence. They live in the host and presenters.
+game is shown and controlled. All except **See further ahead** start enabled
+in a new browser. The browser remembers each choice across profiles.
 
 - **Sharp rendering:** the presenter draws at the canvas's size in device
   pixels instead of 640x480. Viewports scale, while the half-pixel offset stays
@@ -558,10 +558,13 @@ choices take precedence. They live in the host and presenters.
   Escape press, and the in-game menu opens.
   The original trapped the pointer only by taking over the display in
   fullscreen.
-- **See further ahead** is shelved on the `shelf/draw-distance` branch: it
-  drew the track three times as far (render-time links undone after each
-  frame, both oracles matching), but objects still spawn 38 units ahead (40
-  in Ultimate), and the longer view made that pop-in plain.
+- **See further ahead** extends the player camera's far plane from 52 to 78
+  units (1.5×). Fixed track geometry keeps the usual fog through depth 40
+  and fades out by 75. The renderer draws existing track meshes and fixed
+  structures such as pillars until the game takes over drawing them.
+  The row scan, collision and random draws stay on their usual schedule.
+  Pickups and hazards can still pop into view on the distant track. The
+  option also prevents background stars from obscuring the road in Original.
 
 ### Hosting
 
@@ -643,7 +646,8 @@ frames in a hidden window and saves the last one; runs with the same
 
 The native host plays the Ultimate profile by default (`--profile original`
 for the PC release; `--tape` defaults to Original, the profile its recordings
-come from) and has the same comfort settings, on by default: rendering at the
+come from). Use `--long-view` to see further ahead. The other comfort
+settings are on by default: rendering at the
 window's pixel resolution, the game's Fullscreen option making the window
 fullscreen (the window's own controls turn the option off and on), a click
 trapping the pointer (Escape in a window, or leaving it, frees it), and window
@@ -676,6 +680,7 @@ device, with a presenter that shows nothing. Options:
   `timeGetTime() % 1000` of them; the port defaults to none, so runs repeat
   exactly.
 - `--ticks N` runs that many ticks (default: until the script ends, or 600).
+- `--long-view` exercises the optional 1.5× track view in either profile.
 
 `port/scripts/tutorial.keys` goes through the main menu into the tutorial and
 plays it. A fresh profile unlocks only the tutorial, as in the original.

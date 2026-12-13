@@ -2,13 +2,14 @@
 // fixed 1/60 s per tick, with scripted input and a presenter that shows
 // nothing. The browser build (web_main.cpp) runs the same session live.
 //
-// Usage: snail.wasm [--ticks N] [--keys SCRIPT] [--warmup N] [--trace] [--profile P] [--replay A3]
+// Usage: snail.wasm [--ticks N] [--keys SCRIPT] [--warmup N] [--trace] [--long-view] [--profile P] [--replay A3]
 //        snail.wasm --tape TAPE --tape-out STATES
 //   --ticks   ticks to run (default 600; with --keys, until the script ends)
 //   --keys    input script (shell/input_script.cpp)
 //   --warmup  random draws before construction in Original; the original
 //             used timeGetTime() % 1000, so a run is reproducible only with
 //             this. Ultimate makes none, as Android does
+//   --long-view  draw fixed track geometry 1.5 times as far
 //   --trace   print front-end state changes and each screen's widgets
 //   --profile original (default) or ultimate (shell/profile.h); --replay and
 //             --tape recordings come from the original
@@ -30,6 +31,7 @@
 #include "game_session.h"
 #include "input_script.h"
 #include "lockstep_tape.h"
+#include "long_view.h"
 #include "replay_oracle.h"
 
 namespace {
@@ -96,6 +98,8 @@ int main(int argc, char** argv)
             keys = argv[++i];
         else if (strcmp(argv[i], "--warmup") == 0 && i + 1 < argc)
             warmup = atoi(argv[++i]);
+        else if (strcmp(argv[i], "--long-view") == 0)
+            g_port_long_view = true;
         else if (strcmp(argv[i], "--trace") == 0)
             trace = true;
         else if (strcmp(argv[i], "--profile") == 0 && i + 1 < argc
@@ -112,7 +116,7 @@ int main(int argc, char** argv)
             }
         }
         else {
-            fprintf(stderr, "usage: snail [--ticks N] [--keys SCRIPT] [--warmup N] [--trace] [--profile P] [--replay A3]\n");
+            fprintf(stderr, "usage: snail [--ticks N] [--keys SCRIPT] [--warmup N] [--trace] [--long-view] [--profile P] [--replay A3]\n");
             return 2;
         }
     }

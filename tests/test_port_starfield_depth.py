@@ -16,8 +16,8 @@ from snail.symbols import REPO_ROOT
     or not (REPO_ROOT / "artifacts/bin/SnailMailExtras.dat").exists(),
     reason="needs node, the browser port build, and both game archives",
 )
-@pytest.mark.parametrize("ultimate", [False, True])
-def test_starfield_depth_writes_leak_only_in_the_original(tmp_path, ultimate):
+@pytest.mark.parametrize(("ultimate", "long_view"), [(False, False), (True, False), (False, True)])
+def test_starfield_depth_writes(tmp_path, ultimate, long_view):
     probe = tmp_path / "starfield.mjs"
     probe.write_text("""
 import { readFile } from 'node:fs/promises';
@@ -51,6 +51,7 @@ memory = e.memory;
 wasi.bind(memory);
 e._initialize();
 e.snail_set_profile(Number(process.argv[3]));
+e.snail_set_long_view(Number(process.argv[4]));
 if (!e.snail_start(0)) throw new Error('startup failed');
 const step = n => { for (let i = 0; i < n; i++) e.snail_frame(1 / 60); };
 const click = (x,y) => {
@@ -63,12 +64,12 @@ step(1);
 console.log(JSON.stringify({ stars, world, foreground }));
 """)
     result = subprocess.run(
-        ["node", str(probe), str(REPO_ROOT), str(int(ultimate))],
+        ["node", str(probe), str(REPO_ROOT), str(int(ultimate)), str(int(long_view))],
         capture_output=True, text=True, check=True,
     )
     draws = json.loads(result.stdout.splitlines()[-1])
     assert len(draws["stars"]) == 36
-    assert {d["write"] for d in draws["stars"]} == {0 if ultimate else 1}
+    assert {d["write"] for d in draws["stars"]} == {0 if ultimate or long_view else 1}
     assert {d["func"] for d in draws["stars"]} == {4}  # LEQUAL, still depth tested
     assert draws["world"] and draws["foreground"]
     assert {d["write"] for d in draws["world"]} == {1}

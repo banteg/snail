@@ -16,8 +16,11 @@
 #include "d3d8_device.h"
 #include "direct3d_device8_view.h"
 #include "direct3d_renderer.h"
+#include "long_view.h"
 #include "object_render_types.h"
 #include "render_backend.h"
+#include "render_pipeline_state.h"
+#include "texture_registry.h"
 #include "vertex_buffer_view.h"
 
 namespace {
@@ -133,11 +136,12 @@ struct Device {
     EmuIndexBuffer* indices;
     unsigned int base_vertex;
     unsigned int fvf;
-    RenderVertex* scratch;
-    int scratch_capacity;
 };
 
 Device g_device;
+// Draw storage can grow during a preview and outlives any saved device state.
+RenderVertex* g_scratch;
+int g_scratch_capacity;
 int g_next_texture_id = 1;
 
 RenderState snapshot()
@@ -178,11 +182,11 @@ RenderState snapshot()
 
 RenderVertex* reserve(int count)
 {
-    if (count > g_device.scratch_capacity) {
-        g_device.scratch_capacity = count * 2;
-        g_device.scratch = (RenderVertex*)realloc(g_device.scratch, g_device.scratch_capacity * sizeof(RenderVertex));
+    if (count > g_scratch_capacity) {
+        g_scratch_capacity = count * 2;
+        g_scratch = (RenderVertex*)realloc(g_scratch, g_scratch_capacity * sizeof(RenderVertex));
     }
-    return g_device.scratch;
+    return g_scratch;
 }
 
 // The fixed-function vertex stage for one stream vertex.
@@ -286,6 +290,9 @@ int draw(unsigned int type, unsigned int count, IndexOf index)
         }
     }
     RenderState state = snapshot();
+    // FontPrintRender temporarily installs an orthographic projection.
+    if (g_long_view_world && g_device.projection[15] == 0)
+        extend_view(out, vertex_count, state.fog);
     backend_draw(primitive, out, vertex_count, &state);
     return 0;
 }
@@ -608,6 +615,17 @@ Direct3D8Vtbl g_d3d8_vtable = make_d3d8_vtable();
 Direct3D8 g_d3d8 = {&g_d3d8_vtable};
 
 }  // namespace
+
+void draw_track_preview()
+{
+    Device saved = g_device;
+    cRTexture* texture = g_current_texture_ref;
+    TransformMatrix transform = g_object_texture_transform_matrix;
+    submit_distant_track();
+    g_object_texture_transform_matrix = transform;
+    g_current_texture_ref = texture;
+    g_device = saved;
+}
 
 int set_emulated_depth_write(int enabled)
 {

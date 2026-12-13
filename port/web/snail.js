@@ -11,7 +11,7 @@
 // score tables only when quitting, so the page saves when it is hidden.
 //
 // Enhancements over the original (settings.js) switch on and off in the page:
-// rendering at the display's resolution, the game's Fullscreen option filling
+// rendering at the display's resolution, seeing further ahead, the game's Fullscreen option filling
 // the screen, and trapping the mouse (pointer lock: the game's cursor then
 // moves by relative motion, at the speed it had).
 //
@@ -282,7 +282,9 @@ async function main() {
     muted = localStorage.getItem("snail-mail-mute") === "1";
   } catch {}
   const audio = new AudioPresenter({ muted });
+  let exports;
   const settings = new Settings((changes) => {
+    if ("longView" in changes) exports?.snail_set_long_view(Number(changes.longView));
     if ("hidpi" in changes) updateResolution();
     if ("fullscreen" in changes) fullscreen.apply();
     if (changes.trapMouse === false) releasePointer();
@@ -332,13 +334,14 @@ async function main() {
       pointer_warp: (x, y) => { cursor.x = x; cursor.y = y; cursor.warped = true; },
     },
   });
-  const exports = instance.exports;
+  exports = instance.exports;
   wasi.bind(exports.memory);
   renderer.bind(exports.memory);
   audio.bind(exports.memory);
 
   exports._initialize();
   exports.snail_set_profile(ultimate ? 1 : 0);
+  exports.snail_set_long_view(Number(settings.get("longView")));
   const warmup = new URLSearchParams(location.search).get("warmup");
   if (!exports.snail_start(warmup === null ? Date.now() % 1000 : Number(warmup))) {
     throw new Error("startup failed (see the console)");

@@ -7,6 +7,7 @@
 #include "fixes.h"
 #include "game_root.h"
 #include "garbage_hazard_slot.h"
+#include "long_view.h"
 #include "player.h"
 #include "profile.h"
 #include "slug_hazard_types.h"
@@ -73,12 +74,12 @@ void cRSubGame::AddGarbage(cRSubLoc* cell, cRSubGoldy* player)
 // only producer of StarTail sprites in the background scene. They sit 50 units
 // away, but the world is visible to 52, so writing their depth punches moving
 // holes in the last two units of road when the world pass follows. They must
-// still blend over the sky.
+// still blend over the sky. The optional longer view needs this in both profiles.
 int draw_sprite_quad(Vector3* position, cRSprite* sprite)
 {
     bool background_star = sprite->texture_ref == g_sprite_texture_table[32]
         && (sprite->flags & RENDER_SCENE_MASK) == RENDER_SCENE_OVERLAY_1;
-    if (!g_port_ultimate || !background_star)
+    if (!background_star || (!g_port_ultimate && !long_view_active()))
         return draw_sprite_quad_recovered(position, sprite);
 
     int previous = set_emulated_depth_write(0);
